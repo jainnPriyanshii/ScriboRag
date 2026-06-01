@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ScriboRAG | AI Multi-PDF QA Dashboard</title>
+    <!-- Google Fonts: Inter & Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Premium Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Main Style Sheet -->
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo-area">
+                <div class="logo-icon"><i class="fa-solid fa-brain"></i></div>
+                <div class="logo-text">
+                    <h1>ScriboRAG</h1>
+                    <span class="subtext">Multi-PDF Chat Console</span>
+                </div>
+            </div>
+            <!-- Live Performance Metrics -->
+            <div class="metrics-bar" id="metricsBar">
+                <div class="metric-item">
+                    <span class="label">Total Docs</span>
+                    <span class="value" id="metricDocs">0</span>
+                </div>
+                <div class="metric-item">
+                    <span class="label">Total Chunks</span>
+                    <span class="value" id="metricChunks">0</span>
+                </div>
+                <div class="metric-item">
+                    <span class="label">Search Latency</span>
+                    <span class="value highlight" id="metricSearchTime">-</span>
+                </div>
+                <div class="metric-item">
+                    <span class="label">LLM Latency</span>
+                    <span class="value highlight" id="metricGenTime">-</span>
+                </div>
+                <div class="status-indicator">
+                    <span class="status-dot" id="healthDot"></span>
+                    <span class="status-text" id="healthText">Checking...</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Dashboard Layout -->
+        <div class="dashboard-grid">
+            <!-- Sidebar: Document Manager -->
+            <aside class="sidebar">
+                <!-- PDF Upload Zone -->
+                <div class="card upload-card">
+                    <div class="card-header">
+                        <h2><i class="fa-solid fa-file-arrow-up"></i> Upload PDF</h2>
+                    </div>
+                    <div class="upload-dropzone" id="dropzone">
+                        <input type="file" id="fileInput" accept=".pdf" style="display: none;">
+                        <i class="fa-solid fa-cloud-arrow-up cloud-icon"></i>
+                        <p class="dropzone-text">Drag & drop PDF here or <span class="browse-link">browse</span></p>
+                        <span class="file-limits">PDF file format only, max 25MB</span>
+                    </div>
+                    <!-- Upload Progress Area -->
+                    <div class="upload-progress-container" id="uploadProgressContainer" style="display: none;">
+                        <div class="file-info">
+                            <span class="filename" id="uploadingFilename">filename.pdf</span>
+                            <span class="percentage" id="uploadPercentage">0%</span>
+                        </div>
+                        <div class="progress-bar-bg">
+                            <div class="progress-bar-fill" id="uploadProgressBar"></div>
+                        </div>
+                        <div class="upload-status" id="uploadStatus">Ingesting chunks...</div>
+                    </div>
+                </div>
+
+                <!-- Document List Card -->
+                <div class="card document-list-card">
+                    <div class="card-header">
+                        <h2><i class="fa-solid fa-folder-open"></i> Ingested PDFs</h2>
+                        <span class="count-badge" id="documentCount">0</span>
+                    </div>
+                    <div class="document-list-wrapper">
+                        <!-- focus select -->
+                        <div class="filter-controls">
+                            <label for="docFilterSelect">Focus Focus:</label>
+                            <select id="docFilterSelect">
+                                <option value="">All Indexed PDFs</option>
+                            </select>
+                        </div>
+                        <div class="document-list" id="documentList">
+                            <!-- Empty State -->
+                            <div class="empty-list-state" id="emptyDocsState">
+                                <i class="fa-solid fa-file-pdf"></i>
+                                <p>No PDFs uploaded yet. Upload a PDF above to build semantic index chunks.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chunking & Model Info Panel -->
+                <div class="chunk-info-panel">
+                    <div class="chunk-info-title"><i class="fa-solid fa-sliders"></i> Ingestion Config</div>
+                    <div class="chunk-info-grid">
+                        <div class="chunk-info-item">
+                            <span class="lbl">Chunk Size</span>
+                            <span class="val">1000 char</span>
+                        </div>
+                        <div class="chunk-info-item">
+                            <span class="lbl">Overlap</span>
+                            <span class="val">200 char</span>
+                        </div>
+                        <div class="chunk-info-item">
+                            <span class="lbl">Embeddings</span>
+                            <span class="val">all-MiniLM-L6 (Local)</span>
+                        </div>
+                        <div class="chunk-info-item">
+                            <span class="lbl">LLM Engine</span>
+                            <span class="val">Gemini 2.5 Flash</span>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Chat & Q&A Pane -->
+            <main class="chat-area">
+                <!-- Chat Window -->
+                <div class="card chat-card">
+                    <div class="chat-header">
+                        <div class="chat-title-info">
+                            <h2><i class="fa-solid fa-comments"></i> RAG Chat Console</h2>
+                            <p class="chat-subtitle" id="chatFocusSubtitle">Grounded in all documents</p>
+                        </div>
+                        <button class="btn btn-secondary btn-sm" id="clearChatBtn">
+                            <i class="fa-solid fa-trash-can"></i> Clear Chat
+                        </button>
+                    </div>
+
+                    <!-- Messages Log -->
+                    <div class="messages-container" id="messagesContainer">
+                        <!-- Welcome message -->
+                        <div class="message system-message">
+                            <div class="msg-avatar"><i class="fa-solid fa-robot"></i></div>
+                            <div class="msg-content">
+                                <p>Welcome to **ScriboRAG**! To begin, upload one or more PDFs in the sidebar. Once ingested, ask any natural language question, and I'll generate answers strictly grounded in your documents with page citations.</p>
+                                <div class="suggested-prompts-container">
+                                    <span class="suggestion-label">Suggested Questions:</span>
+                                    <div class="suggestions-grid">
+                                        <button class="suggest-btn" data-question="Provide a summary of the uploaded document.">Summarize document</button>
+                                        <button class="suggest-btn" data-question="What are the key objectives outlined in this report?">Key objectives</button>
+                                        <button class="suggest-btn" data-question="Compare findings or data across the documents.">Compare documents</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Chat Input Area -->
+                    <div class="chat-input-container">
+                        <form id="chatForm">
+                            <textarea id="chatInput" placeholder="Ask a question about your uploaded documents..." rows="1" required></textarea>
+                            <button type="submit" class="btn btn-primary send-btn" id="sendBtn" disabled>
+                                <i class="fa-solid fa-paper-plane"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Recent Questions Drawer (Bottom Panel) -->
+                <div class="card recent-questions-card">
+                    <div class="card-header">
+                        <h2><i class="fa-solid fa-history"></i> Recent Questions</h2>
+                    </div>
+                    <div class="recent-list" id="recentList">
+                        <div class="empty-recent-state">
+                            <p>No recent questions. Ask a question above to build your list.</p>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="toast">
+        <i class="fa-solid fa-circle-info toast-icon" id="toastIcon"></i>
+        <span class="toast-message" id="toastMessage">Success notification!</span>
+    </div>
+
+    <!-- JS Application script -->
+    <script src="js/app.js"></script>
+</body>
+</html>

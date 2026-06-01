@@ -1,0 +1,20 @@
+# Configuration files (containing secret keys)
+.env
+.env.*
+
+# Python caching
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+
+# Local database and uploaded files
+uploads/
+logs/
+
+# Editor and OS settings
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

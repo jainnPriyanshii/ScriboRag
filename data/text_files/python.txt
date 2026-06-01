@@ -1,0 +1,7 @@
+
+Python is a popular high-level programming language known for its simple and readable syntax.
+It is widely used in web development, data science, artificial intelligence, and automation.
+Python supports multiple programming paradigms such as object-oriented and functional programming.
+It has a large collection of libraries and frameworks that make development faster and easier.
+Python is beginner-friendly, making it one of the best languages for learning programming.
+Many companies like Google, Netflix, and Instagram use Python in their applications.
